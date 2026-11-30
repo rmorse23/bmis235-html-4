@@ -7,8 +7,8 @@
 Path 2, Full build. I picked it because I wanted to see how much stronger AI is compared to what I know that I can do.
 
 ## The problem (my words, written without AI)
-- **The problem:** Macroeconomics
-- **How I know it's real:** F on my test
+- **The problem:** ECON202, I struggled with the moving of the graphs in the loanable funds market.
+- **How I know it's real:** I got a 61% on my test
 - **What "fixed" looks like:** Pass a test with an 80 or higher
 
 ## What's on the site
