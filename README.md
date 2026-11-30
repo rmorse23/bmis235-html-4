@@ -21,7 +21,7 @@ Path 2, Full build. I picked it because I wanted to see how much stronger AI is 
 
 ## What I decided vs what AI built
 - **I decided:** the problem, the topic to focus on (at first AD/AS; I switched it to the loanable funds market because that was the right topic), and the kinds of tools.
-- **AI built:** the code, the first draft of the drill questions and study sheet, and the "why it should help" line under each tool on the home page.
+- **AI built:** the code, the first draft of the drill questions and study sheet, the "why it should help" line under each tool on the home page, and the wording of the "How I used it" and "Tested by" answers (from my notes).
 - **I checked it by:** I compared the drill answers and the study sheet to my chapter 6 notes, and they matched.
 
 ## Deploying
