@@ -240,3 +240,10 @@ th { background: #eef1f6; font-size: .95rem; }
 .convention legend { font-weight: 700; padding: 0 .3rem; }
 .convention label { display: block; margin: .25rem 0; cursor: pointer; }
 .convention input { margin-right: .4rem; }
+
+/* ---------- Lab challenge mode ---------- */
+.challenge { border: 2px solid var(--accent); }
+.show-in-challenge { display: none; }
+body.challenging .show-in-challenge { display: block; }
+body.challenging .hide-in-challenge { display: none; }
+input[type="range"]:disabled { opacity: .5; }

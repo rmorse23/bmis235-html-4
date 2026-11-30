@@ -25,6 +25,28 @@
 
     <div id="conv"></div>
 
+    <section class="card challenge" id="challenge" aria-live="polite">
+      <div class="drill-top" style="margin-bottom:.4rem">
+        <h2 style="margin:0;font-size:1.15rem">Challenge mode</h2>
+        <span class="badge ok" id="ch-score"></span>
+      </div>
+      <div id="ch-intro">
+        <p style="margin-bottom:.6rem">The Lab asks <em>you</em> questions. You get an event, you move one slider to show it on the graph, then you answer what happens to the interest rate and private investment.</p>
+        <button class="primary" id="ch-start">Give me a challenge</button>
+      </div>
+      <div id="ch-body" hidden>
+        <p class="event" id="ch-event"></p>
+        <p id="ch-task">Move <strong>one</strong> slider to show this event on the graph, then click <strong>Check my graph</strong>.</p>
+        <div class="btn-row">
+          <button class="primary" id="ch-check">Check my graph</button>
+          <button id="ch-stop">Stop challenges</button>
+        </div>
+        <p class="feedback" id="ch-graph-fb"></p>
+        <div id="ch-questions"></div>
+        <div class="btn-row"><button class="primary" id="ch-next" hidden>Next challenge →</button></div>
+      </div>
+    </section>
+
     <div class="lab">
       <div>
         <svg id="graph" class="graph" role="img" aria-label="Loanable funds market graph"></svg>
@@ -49,16 +71,19 @@
             <small id="gov-hint" class="hint">Left = surplus, right = deficit</small>
           </div>
 
-          <p style="margin:.25rem 0 .4rem;font-weight:600">Or pick an event:</p>
-          <div class="btn-row" id="events"></div>
+          <div class="hide-in-challenge">
+            <p style="margin:.25rem 0 .4rem;font-weight:600">Or pick an event:</p>
+            <div class="btn-row" id="events"></div>
+          </div>
           <div class="btn-row"><button id="reset">Reset</button></div>
 
-          <ul class="readout" aria-live="polite">
+          <p class="hint show-in-challenge">The results are hidden until you answer the challenge.</p>
+          <ul class="readout hide-in-challenge" aria-live="polite">
             <li><b>Real interest rate</b> <span id="r-r"></span></li>
             <li><b>Loanable funds</b> <span id="r-q"></span></li>
             <li><b>Private investment</b> <span id="r-i"></span></li>
           </ul>
-          <div class="explain" id="explain" aria-live="polite"></div>
+          <div class="explain hide-in-challenge" id="explain" aria-live="polite"></div>
         </div>
       </div>
     </div>
@@ -157,6 +182,121 @@
       });
       $("events").appendChild(b);
     });
+
+    /* ---------- Challenge mode (added after Carson's test: the graph never asked questions) ----------
+       k: which slider shows the event   dir: 1 = right / up / deficit, -1 = left / down / surplus */
+    const CHALLENGES = [
+      { t: "Households become more thrifty and save a bigger share of their income.", k: "save", dir: 1 },
+      { t: "There's a consumer spending boom, and households save less.", k: "save", dir: -1 },
+      { t: "Foreign investors send more of their savings into U.S. financial markets.", k: "save", dir: 1 },
+      { t: "Foreign investors pull their money out of U.S. markets.", k: "save", dir: -1 },
+      { t: "Congress creates new tax-free retirement accounts.", k: "save", dir: 1 },
+      { t: "Congress raises taxes on interest income.", k: "save", dir: -1 },
+      { t: "Congress passes an investment tax credit for new equipment.", k: "inv", dir: 1 },
+      { t: "Business confidence collapses, and firms cancel expansion plans.", k: "inv", dir: -1 },
+      { t: "A new technology makes many investment projects profitable.", k: "inv", dir: 1 },
+      { t: "Families want to buy more new homes and take out more mortgages.", k: "inv", dir: 1 },
+      { t: "The government increases spending without raising taxes, so it runs a deficit.", k: "gov", dir: 1 },
+      { t: "The government collects more in taxes than it spends and runs a surplus.", k: "gov", dir: -1 },
+    ];
+    // What happens to r and private investment for each slider and direction
+    const effect = (k, dir) => ({
+      r: k === "save" ? -dir : dir,
+      priv: k === "gov" ? -dir : dir,
+    });
+    const SLIDER_HINT = {
+      save: "This event changes how much people <strong>save or lend</strong>, so it's the <strong>Private saving</strong> slider (the supply of loanable funds).",
+      inv: "This event changes how much firms or families want to <strong>borrow to invest</strong>, so it's the <strong>Investment demand</strong> slider (the demand for loanable funds).",
+      gov: "This event changes the <strong>government budget</strong>, so it's the <strong>Government budget</strong> slider.",
+    };
+    const DIR_WORD = { save: ["left (less saving)", "right (more saving)"], inv: ["left (less borrowing)", "right (more borrowing)"], gov: ["left (surplus)", "right (deficit)"] };
+
+    const CH_KEY = "curveCoach.labChallenge.v1";
+    let chStats;
+    try { chStats = JSON.parse(localStorage.getItem(CH_KEY)) || { right: 0, total: 0 }; } catch { chStats = { right: 0, total: 0 }; }
+    let chQ = null, chLast = -1, chClean = true;
+
+    function chScore() { $("ch-score").textContent = `Right on the first try: ${chStats.right} of ${chStats.total}`; }
+
+    function resetSliders() { Object.values(sl).forEach((el) => (el.value = 0)); update(); }
+
+    function chNew() {
+      let i; do { i = Math.floor(Math.random() * CHALLENGES.length); } while (i === chLast);
+      chLast = i; chQ = CHALLENGES[i]; chClean = true;
+      document.body.classList.add("challenging");
+      resetSliders();
+      $("ch-intro").hidden = true; $("ch-body").hidden = false;
+      $("ch-event").textContent = chQ.t;
+      $("ch-graph-fb").textContent = ""; $("ch-graph-fb").className = "feedback";
+      $("ch-questions").innerHTML = "";
+      $("ch-check").disabled = false; $("ch-next").hidden = true;
+      $("ch-task").hidden = false;
+    }
+
+    function chCheck() {
+      const vals = { save: +sl.save.value, inv: +sl.inv.value, gov: +sl.gov.value };
+      const moved = Object.keys(vals).filter((k) => vals[k] !== 0);
+      const fb = $("ch-graph-fb");
+      if (!moved.length) { fb.className = "feedback no"; fb.innerHTML = "Move a slider first."; return; }
+      let msg = "";
+      if (moved.length > 1) msg = "Only <strong>one</strong> thing changes in this event. Hit Reset and move just one slider.";
+      else if (moved[0] !== chQ.k) msg = "Wrong slider. " + SLIDER_HINT[chQ.k];
+      else if (Math.sign(vals[chQ.k]) !== chQ.dir) msg = `Right slider, wrong direction. Think about whether there's more or less of it. It should go <strong>${DIR_WORD[chQ.k][chQ.dir > 0 ? 1 : 0]}</strong>.`;
+      if (msg) { chClean = false; fb.className = "feedback no"; fb.innerHTML = msg + " Fix the graph and check again."; return; }
+
+      fb.className = "feedback ok"; fb.textContent = "Your graph is right. Now read it:";
+      $("ch-check").disabled = true; $("ch-task").hidden = true;
+      Object.values(sl).forEach((el) => (el.disabled = true));
+      const eff = effect(chQ.k, chQ.dir);
+      chAsk("What happens to the real interest rate?", eff.r, () =>
+        chAsk("What happens to private investment?", eff.priv, chDone));
+    }
+
+    function chAsk(title, right, onDone) {
+      const box = document.createElement("div");
+      box.className = "step";
+      box.innerHTML = `<h3>${title}</h3><div class="choices"></div><div class="feedback"></div>`;
+      [["1", "It rises"], ["-1", "It falls"]].forEach(([key, label]) => {
+        const b = document.createElement("button");
+        b.textContent = label; b.dataset.key = key;
+        b.addEventListener("click", () => {
+          box.querySelectorAll("button").forEach((x) => { x.disabled = true; if (x.dataset.key === String(right)) x.classList.add("right"); });
+          const fb = box.querySelector(".feedback");
+          if (key !== String(right)) {
+            chClean = false; b.classList.add("wrong");
+            fb.className = "feedback no";
+            fb.textContent = `It ${right > 0 ? "rises" : "falls"}. Look at where E₂ is compared to E₁` + (title.includes("private") ? ", and at the purple point if there is one." : ".");
+          } else { fb.className = "feedback ok"; fb.textContent = "Right."; }
+          onDone();
+        });
+        box.querySelector(".choices").appendChild(b);
+      });
+      $("ch-questions").appendChild(box);
+    }
+
+    function chDone() {
+      chStats.total++; if (chClean) chStats.right++;
+      try { localStorage.setItem(CH_KEY, JSON.stringify(chStats)); } catch {}
+      chScore();
+      Object.values(sl).forEach((el) => (el.disabled = false));
+      document.body.classList.remove("challenging");
+      update();
+      $("ch-next").hidden = false;
+      $("ch-next").focus({ preventScroll: true });
+    }
+
+    function chStop() {
+      document.body.classList.remove("challenging");
+      Object.values(sl).forEach((el) => (el.disabled = false));
+      $("ch-intro").hidden = false; $("ch-body").hidden = true;
+      resetSliders();
+    }
+
+    $("ch-start").addEventListener("click", chNew);
+    $("ch-next").addEventListener("click", chNew);
+    $("ch-check").addEventListener("click", chCheck);
+    $("ch-stop").addEventListener("click", chStop);
+    chScore();
 
     Object.values(sl).forEach((el) => el.addEventListener("input", update));
     $("reset").addEventListener("click", () => { Object.values(sl).forEach((el) => (el.value = 0)); update(); });
