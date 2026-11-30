@@ -13,14 +13,14 @@ Path 2, Full build. I picked it because I wanted to see how much stronger AI is 
 
 ## What's on the site
 - `index.html`: home page with the problem, my tools, and "Did it work?"
-- `curve-lab.html`: interactive AD / SRAS / LRAS graph with sliders and a long-run adjustment button
-- `shift-drill.html`: event practice (which curve, which direction, why, then the effect on P and Y). Missed events come back, and scores are saved in the browser.
-- `shifters-sheet.html`: study sheet listing every shifter, short-run vs long-run results, and the common trick questions
-- `graph.js`: the graph code that the Curve Lab and Shift Drill share
+- `loanable-funds-lab.html`: interactive loanable funds graph with sliders for saving, investment demand and the government budget, plus event buttons
+- `shift-drill.html`: event practice (which curve, which direction, why, then the effect on r and Q, plus private investment for government events). Missed events come back, and scores are saved in the browser.
+- `loanable-funds-sheet.html`: study sheet listing what shifts supply and demand, a results table, crowding out, the saving formulas, and the trick questions
+- `graph.js`: the graph code and the deficit-style setting that the Lab and Drill share
 - `styles.css`: styles for the whole site
 
 ## What I decided vs what AI built
-- **I decided:** the problem, the topic to focus on (AD, SRAS and LRAS: shifting the curves and why they shift), and the kinds of tools.
+- **I decided:** the problem, the topic to focus on (at first AD/AS; I switched it to the loanable funds market because that was the right topic), and the kinds of tools.
 - **AI built:** the code, the first draft of the drill questions and study sheet, and the "why it should help" line under each tool on the home page.
 - **I checked it by:** [how you checked the content against your notes or textbook, and what you fixed]
 

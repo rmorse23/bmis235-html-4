@@ -225,3 +225,18 @@ th { background: #eef1f6; font-size: .95rem; }
   .site-header, .site-footer, .toc { display: none; }
   body { background: #fff; }
 }
+
+/* ---------- Loanable funds additions ---------- */
+.legend .k-priv { color: #7a3db8; }
+.slider-row.gov label { color: #7a3db8; }
+.hint { display: block; color: var(--muted); font-size: .88rem; margin: .25rem 0 0; }
+.convention {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: .8rem 1.1rem;
+  margin: 0 0 1.25rem;
+}
+.convention legend { font-weight: 700; padding: 0 .3rem; }
+.convention label { display: block; margin: .25rem 0; cursor: pointer; }
+.convention input { margin-right: .4rem; }

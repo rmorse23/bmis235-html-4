@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loanable Funds Lab | Curve Coach</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">Curve Coach</a>
+      <nav class="menu" aria-label="Main menu">
+        <a href="index.html">Home</a>
+        <a href="loanable-funds-lab.html" aria-current="page">Loanable Funds Lab</a>
+        <a href="shift-drill.html">Shift Drill</a>
+        <a href="loanable-funds-sheet.html">Loanable Funds Sheet</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Loanable Funds Lab</h1>
+    <p class="lead">Savers supply loanable funds and borrowers demand them, and the <strong>real interest rate</strong> is the price that balances the two. Move the sliders or pick an event to see what happens to the interest rate, the amount lent, and private investment.</p>
+
+    <div id="conv"></div>
+
+    <div class="lab">
+      <div>
+        <svg id="graph" class="graph" role="img" aria-label="Loanable funds market graph"></svg>
+        <p class="legend">
+          <span class="k-ad">Demand (borrowers)</span><span class="k-sras">Supply (savers)</span><span class="k-priv">private investment</span><span class="k-old">where you started</span>
+        </p>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="slider-row sras">
+            <label for="s-save">Private saving <output id="o-save"></output></label>
+            <input id="s-save" type="range" min="-20" max="20" step="1" value="0">
+          </div>
+          <div class="slider-row ad">
+            <label for="s-inv">Investment demand from firms <output id="o-inv"></output></label>
+            <input id="s-inv" type="range" min="-20" max="20" step="1" value="0">
+          </div>
+          <div class="slider-row gov">
+            <label for="s-gov">Government budget <output id="o-gov"></output></label>
+            <input id="s-gov" type="range" min="-20" max="20" step="1" value="0" aria-describedby="gov-hint">
+            <small id="gov-hint" class="hint">Left = surplus, right = deficit</small>
+          </div>
+
+          <p style="margin:.25rem 0 .4rem;font-weight:600">Or pick an event:</p>
+          <div class="btn-row" id="events"></div>
+          <div class="btn-row"><button id="reset">Reset</button></div>
+
+          <ul class="readout" aria-live="polite">
+            <li><b>Real interest rate</b> <span id="r-r"></span></li>
+            <li><b>Loanable funds</b> <span id="r-q"></span></li>
+            <li><b>Private investment</b> <span id="r-i"></span></li>
+          </ul>
+          <div class="explain" id="explain" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+
+    <h2>Try these</h2>
+    <p>Do each one on the graph first, say your answer out loud, then open it to check.</p>
+    <details>
+      <summary>1. Households decide to save more. Move private saving right by 10. What happens to r and Q?</summary>
+      <p><strong>Supply shifts right, so r falls and Q rises.</strong> Cheaper borrowing means firms invest more. That's why more saving helps long-run economic growth.</p>
+    </details>
+    <details>
+      <summary>2. The government runs a deficit of 10. What happens to the interest rate and private investment?</summary>
+      <p><strong>r rises and private investment falls.</strong> This is <strong>crowding out</strong>: government borrowing competes with firms for the same pool of saving, and the higher interest rate pushes some private projects out. It happens whichever way your class draws the deficit.</p>
+    </details>
+    <details>
+      <summary>3. Congress passes an investment tax credit. Move investment demand right by 10. What happens?</summary>
+      <p><strong>Demand shifts right, so r rises and Q rises.</strong> Firms want to borrow more for new equipment at every interest rate.</p>
+    </details>
+    <details>
+      <summary>4. Foreign investors start sending more savings into U.S. markets. Which curve shifts?</summary>
+      <p><strong>Supply shifts right</strong> because foreigners are lending here. r falls and Q rises. If foreigners pull money out, supply shifts left.</p>
+    </details>
+    <details>
+      <summary>5. Do both: a deficit of 10 and private saving left by 10. What happens to r for sure?</summary>
+      <p><strong>r rises for sure.</strong> Both changes push the interest rate up. Whether Q rises or falls depends on how big each change is and how your class draws the deficit. When two curves shift at once, one variable is certain and the other is "it depends."</p>
+    </details>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">Curve Coach · The numbers are index values to show direction, not real data. Check every answer against your class notes.</div>
+  </footer>
+
+  <script src="graph.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const sl = { save: $("s-save"), inv: $("s-inv"), gov: $("s-gov") };
+    const START = LF.NEUTRAL;
+    const round = Math.round;
+
+    // Turn the three sliders into curve shifts, using the class's deficit style
+    function toState() {
+      const save = +sl.save.value, inv = +sl.inv.value, gov = +sl.gov.value;
+      if (LF.convention() === "demand") {
+        return { st: { d: inv + Math.max(gov, 0), s: save + Math.max(-gov, 0) }, inv, save, gov };
+      }
+      return { st: { d: inv, s: save - gov }, inv, save, gov };
+    }
+
+    const word = (v, pos, neg) => (v > 0 ? `${pos} ${v}` : v < 0 ? `${neg} ${-v}` : "no change");
+    const change = (a, b) => (b > a ? "rose ▲" : b < a ? "fell ▼" : "unchanged");
+
+    function update() {
+      const { st, inv, save, gov } = toState();
+      $("o-save").textContent = word(save, "up", "down");
+      $("o-inv").textContent = word(inv, "up", "down");
+      $("o-gov").textContent = gov > 0 ? `deficit ${gov}` : gov < 0 ? `surplus ${-gov}` : "balanced";
+
+      const e0 = LF.eq(START), e = LF.eq(st);
+      const privQ = 100 + inv - e.r; // private investment = private demand at the new interest rate
+      LF.draw($("graph"), st, { before: START, privateQ: privQ });
+
+      $("r-r").textContent = `${change(round(e0.r), round(e.r))} (${round(e0.r)} → ${round(e.r)})`;
+      $("r-q").textContent = `${change(round(e0.Q), round(e.Q))} (${round(e0.Q)} → ${round(e.Q)})`;
+      const pi = round(privQ), pi0 = round(e0.Q);
+      $("r-i").textContent = `${change(pi0, pi)} (${pi0} → ${pi})` +
+        (gov > 0 && pi < pi0 ? ": crowded out" : gov < 0 && pi > pi0 ? ": crowded in" : "");
+
+      const conv = LF.convention(), p = [];
+      if (save > 0) p.push("<p><strong>Supply shifted right:</strong> households save more, so there's more money to lend at every interest rate.</p>");
+      if (save < 0) p.push("<p><strong>Supply shifted left:</strong> households save less, so there's less money to lend at every interest rate.</p>");
+      if (inv > 0) p.push("<p><strong>Demand shifted right:</strong> firms want to borrow more for new factories and equipment, because of higher expected profits, new technology, or an investment tax credit.</p>");
+      if (inv < 0) p.push("<p><strong>Demand shifted left:</strong> firms want to borrow less because they're pessimistic, expect lower profits, or lost an investment incentive.</p>");
+      if (gov > 0) p.push(conv === "demand"
+        ? "<p><strong>Deficit:</strong> the government borrows to cover it, so <strong>demand shifts right</strong>. The interest rate rises, so firms borrow less and private investment falls. That's <strong>crowding out</strong>. The purple point shows private investment.</p>"
+        : "<p><strong>Deficit:</strong> public saving falls (it's negative), so national saving falls and <strong>supply shifts left</strong>. The interest rate rises and private investment falls. That's <strong>crowding out</strong>.</p>");
+      if (gov < 0) p.push("<p><strong>Surplus:</strong> public saving rises, so national saving rises and <strong>supply shifts right</strong>. The interest rate falls and private investment rises (crowding in).</p>");
+      if (!p.length) p.push("<p>Saving and borrowing balance at the equilibrium real interest rate. Move a slider or pick an event to start.</p>");
+      $("explain").innerHTML = p.join("");
+    }
+
+    const EVENTS = [
+      ["Households save more", { save: 10 }],
+      ["Capital flows out", { save: -10 }],
+      ["Investment tax credit", { inv: 10 }],
+      ["Business pessimism", { inv: -10 }],
+      ["Government deficit", { gov: 10 }],
+      ["Government surplus", { gov: -10 }],
+    ];
+    EVENTS.forEach(([name, set]) => {
+      const b = document.createElement("button");
+      b.textContent = name;
+      b.addEventListener("click", () => {
+        Object.values(sl).forEach((el) => (el.value = 0));
+        for (const k in set) sl[k].value = set[k];
+        update();
+      });
+      $("events").appendChild(b);
+    });
+
+    Object.values(sl).forEach((el) => el.addEventListener("input", update));
+    $("reset").addEventListener("click", () => { Object.values(sl).forEach((el) => (el.value = 0)); update(); });
+    LF.conventionPicker($("conv"), update);
+    update();
+  </script>
+</body>
+</html>

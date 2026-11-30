@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loanable Funds Sheet | Curve Coach</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">Curve Coach</a>
+      <nav class="menu" aria-label="Main menu">
+        <a href="index.html">Home</a>
+        <a href="loanable-funds-lab.html">Loanable Funds Lab</a>
+        <a href="shift-drill.html">Shift Drill</a>
+        <a href="loanable-funds-sheet.html" aria-current="page">Loanable Funds Sheet</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap sheet">
+    <h1>Loanable Funds Sheet</h1>
+    <p class="lead">The loanable funds market on one page. Read it before the Shift Drill, and come back to whichever section the drill says you're weakest on. It prints on about two pages.</p>
+
+    <nav class="toc" aria-label="On this page">
+      <a href="#basics">The basics</a>
+      <a href="#steps">How to work any question</a>
+      <a href="#supply">Supply</a>
+      <a href="#demand">Demand</a>
+      <a href="#results">Results table</a>
+      <a href="#government">Deficits and crowding out</a>
+      <a href="#formulas">Formulas</a>
+      <a href="#traps">Trick questions</a>
+    </nav>
+
+    <h2 id="basics">The basics</h2>
+    <ul>
+      <li><strong>What it is:</strong> the market where <strong>savers</strong> lend money to <strong>borrowers</strong>, mainly through banks and bond markets.</li>
+      <li><strong>Vertical axis:</strong> the <strong>real interest rate (r)</strong>, the price of borrowing after adjusting for inflation.</li>
+      <li><strong>Horizontal axis:</strong> the <strong>quantity of loanable funds (Q)</strong>.</li>
+      <li><strong>Supply slopes up:</strong> a higher r rewards saving, so people save and lend more.</li>
+      <li><strong>Demand slopes down:</strong> a lower r makes more investment projects worth borrowing for.</li>
+      <li><strong>Equilibrium:</strong> r adjusts until the amount saved equals the amount borrowed. In a closed economy, <strong>saving = investment</strong>.</li>
+    </ul>
+
+    <h2 id="steps">How to work any loanable funds question</h2>
+    <ol>
+      <li><strong>Draw and label the graph:</strong> r on the vertical axis, Q on the horizontal axis, S<sub>1</sub> and D<sub>1</sub>, and E<sub>1</sub>, r<sub>1</sub> and Q<sub>1</sub>.</li>
+      <li><strong>Ask: did the interest rate itself change?</strong> If so, nothing shifts. You move along a curve.</li>
+      <li><strong>Who is affected, savers or borrowers?</strong> Savers means supply. Borrowers means demand.</li>
+      <li><strong>Which direction?</strong> More saving or more borrowing is a shift to the right. Less is a shift to the left.</li>
+      <li><strong>Find E<sub>2</sub></strong> and compare r<sub>2</sub> and Q<sub>2</sub> to r<sub>1</sub> and Q<sub>1</sub>.</li>
+      <li><strong>If the government is involved, check private investment.</strong> A higher r means crowding out.</li>
+    </ol>
+
+    <h2 id="supply" class="sras">Supply of loanable funds (savers)</h2>
+    <p><strong>Rule of thumb:</strong> supply shifts when the amount people want to <strong>save or lend</strong> changes for a reason other than the interest rate.</p>
+    <table>
+      <thead><tr><th>Determinant</th><th>Shifts supply right →</th><th>← Shifts supply left</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Private saving</strong></td><td>Households become more thrifty and save a larger share of income</td><td>A consumer spending boom, with households saving less</td></tr>
+        <tr><td><strong>Saving incentives</strong></td><td>Tax-free retirement accounts, lower taxes on interest</td><td>Higher taxes on interest or saving</td></tr>
+        <tr><td><strong>Public saving</strong></td><td>A government budget surplus (and, in Mankiw style, a smaller deficit)</td><td>In Mankiw style, a budget deficit (negative public saving)</td></tr>
+        <tr><td><strong>Foreign lending</strong></td><td>A capital <strong>inflow</strong>: foreigners send savings here</td><td>A capital <strong>outflow</strong>: foreigners pull money out</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="demand" class="ad">Demand for loanable funds (borrowers)</h2>
+    <p><strong>Rule of thumb:</strong> demand shifts when the amount people want to <strong>borrow</strong> changes for a reason other than the interest rate. Most of it is <strong>business investment</strong>.</p>
+    <table>
+      <thead><tr><th>Determinant</th><th>Shifts demand right →</th><th>← Shifts demand left</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Expected profits</strong></td><td>Business optimism, firms expecting strong sales</td><td>Business pessimism, firms canceling expansion plans</td></tr>
+        <tr><td><strong>Technology</strong></td><td>New technology creates profitable projects</td><td>Fewer good investment opportunities</td></tr>
+        <tr><td><strong>Investment incentives</strong></td><td>An investment tax credit</td><td>The tax credit ends, or taxes on business investment go up</td></tr>
+        <tr><td><strong>Household borrowing for new homes</strong></td><td>More demand for new homes and mortgages</td><td>Fewer new homes built</td></tr>
+        <tr><td><strong>Government borrowing</strong> (AP / Krugman style)</td><td>A bigger budget deficit</td><td>A smaller deficit</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="results">Results table: memorize this</h2>
+    <table>
+      <thead><tr><th>Shift</th><th>Real interest rate (r)</th><th>Quantity of loanable funds (Q)</th></tr></thead>
+      <tbody>
+        <tr><td>Supply right →</td><td>▼ falls</td><td>▲ rises</td></tr>
+        <tr><td>← Supply left</td><td>▲ rises</td><td>▼ falls</td></tr>
+        <tr><td>Demand right →</td><td>▲ rises</td><td>▲ rises</td></tr>
+        <tr><td>← Demand left</td><td>▼ falls</td><td>▼ falls</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Trick to remember it:</strong> when <strong>demand</strong> shifts, r and Q move the <strong>same</strong> way. When <strong>supply</strong> shifts, r and Q move in <strong>opposite</strong> ways.</p>
+
+    <h2 id="government">Government deficits and crowding out</h2>
+    <p>This is the most tested part of loanable funds. Textbooks draw it in two ways, but they <strong>reach the same conclusion</strong>.</p>
+    <div class="card">
+      <h3>AP / Krugman style: the government is a borrower</h3>
+      <p>A deficit means the government borrows, so <strong>demand shifts right</strong>. r rises and total Q rises. But at the higher r, <strong>firms borrow less</strong>, so private investment falls.</p>
+    </div>
+    <div class="card">
+      <h3>Mankiw style: the government's budget is part of national saving</h3>
+      <p>A deficit is <strong>negative public saving</strong>, so national saving falls and <strong>supply shifts left</strong>. r rises and Q falls. All of Q is private investment, so private investment falls.</p>
+    </div>
+    <p><strong>Either way:</strong> a deficit raises the real interest rate and reduces private investment. That's <strong>crowding out</strong>. Less investment means less capital, which means slower long-run growth. A surplus does the opposite: r falls and private investment rises. That's sometimes called <strong>crowding in</strong>.</p>
+    <p>Use the switch on the <a href="loanable-funds-lab.html">Lab</a> or the <a href="shift-drill.html">Drill</a> to match the style your class uses.</p>
+
+    <h2 id="formulas">Formulas to know</h2>
+    <table>
+      <tbody>
+        <tr><td><strong>National saving</strong></td><td>S = private saving + public saving</td></tr>
+        <tr><td><strong>Private saving</strong></td><td>Y − T − C (income minus taxes minus consumption)</td></tr>
+        <tr><td><strong>Public saving</strong></td><td>T − G (taxes minus government spending). Positive is a surplus, negative is a deficit.</td></tr>
+        <tr><td><strong>Closed economy</strong></td><td>S = I (national saving equals investment)</td></tr>
+        <tr><td><strong>Real interest rate</strong></td><td>real r ≈ nominal interest rate − inflation rate</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Example:</strong> Y = 1,000, T = 200, C = 600, G = 250. Private saving = 1,000 − 200 − 600 = <strong>200</strong>. Public saving = 200 − 250 = <strong>−50</strong>, a deficit. National saving = 200 + (−50) = <strong>150</strong>, so investment is 150.</p>
+
+    <h2 id="traps">Trick questions that cost points</h2>
+    <div class="card trap">
+      <h3>1. "The interest rate rises…" is not a shift</h3>
+      <p>If the real interest rate is the cause, you move <em>along</em> supply or demand. Curves shift only when something <em>other</em> than r changes.</p>
+    </div>
+    <div class="card trap">
+      <h3>2. Taxes: on saving or on investing?</h3>
+      <p>A tax break on <strong>saving</strong> (like retirement accounts) shifts <strong>supply</strong>. A tax break on <strong>investing</strong> (an investment tax credit) shifts <strong>demand</strong>.</p>
+    </div>
+    <div class="card trap">
+      <h3>3. Crowding out is about private investment</h3>
+      <p>In the AP style, total Q can <em>rise</em> after a deficit while private investment <em>falls</em>. Read the question carefully: does it ask about total Q or private investment?</p>
+    </div>
+    <div class="card trap">
+      <h3>4. "Investment" doesn't mean buying stocks</h3>
+      <p>In macro, investment means spending on <strong>new capital</strong>: factories, equipment and new homes. Buying a stock or bond is <em>saving</em>.</p>
+    </div>
+    <div class="card trap">
+      <h3>5. Capital inflow vs. outflow</h3>
+      <p>An <strong>inflow</strong> of foreign money adds to supply, so r falls. An <strong>outflow</strong> reduces supply, so r rises. Think about which way the money is going.</p>
+    </div>
+    <div class="card trap">
+      <h3>6. Real, not nominal</h3>
+      <p>The loanable funds graph uses the <strong>real</strong> interest rate. The money market graph uses the <strong>nominal</strong> rate and is where most classes show the Fed. Check which graph your class uses for Fed policy.</p>
+    </div>
+    <div class="card trap">
+      <h3>7. More saving is good for long-run growth</h3>
+      <p>More saving shifts supply right, which lowers r and raises investment. More investment builds the capital stock, which raises future output.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">Curve Coach · Built from standard intro macroeconomics. Check it against your own notes and textbook, and change anything your class teaches differently.</div>
+  </footer>
+</body>
+</html>
