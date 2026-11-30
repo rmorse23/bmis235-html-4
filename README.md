@@ -22,7 +22,7 @@ Path 2, Full build. I picked it because I wanted to see how much stronger AI is 
 ## What I decided vs what AI built
 - **I decided:** the problem, the topic to focus on (at first AD/AS; I switched it to the loanable funds market because that was the right topic), and the kinds of tools.
 - **AI built:** the code, the first draft of the drill questions and study sheet, and the "why it should help" line under each tool on the home page.
-- **I checked it by:** [how you checked the content against your notes or textbook, and what you fixed]
+- **I checked it by:** I compared the drill answers and the study sheet to my chapter 6 notes, and they matched.
 
 ## Deploying
 Plain HTML, so there's no build step. In Cloudflare, go to Workers & Pages, create an application, choose Pages, connect to Git, and pick `bmis235-html-4`. Leave the build command empty and set the output directory to `/`.
