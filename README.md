@@ -1,7 +1,7 @@
 # HTML-4: Curve Coach
 
 **By:** Tre Morse (rmorse)
-**Live site:** [your .pages.dev link]
+**Live site:** https://bmis235-html-4-67y.pages.dev
 
 ## My path
 Path 2, Full build. I picked it because I wanted to see how much stronger AI is compared to what I know that I can do.
