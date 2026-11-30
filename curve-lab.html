@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Curve Lab | Curve Coach</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">Curve Coach</a>
+      <nav class="menu" aria-label="Main menu">
+        <a href="index.html">Home</a>
+        <a href="curve-lab.html" aria-current="page">Curve Lab</a>
+        <a href="shift-drill.html">Shift Drill</a>
+        <a href="shifters-sheet.html">Shifters Sheet</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Curve Lab</h1>
+    <p class="lead">Move a curve and see what it does to the price level and real GDP. The faded dashed lines show where you started (E<sub>1</sub>), so you can compare before and after, just like on a test graph.</p>
+
+    <div class="lab">
+      <div>
+        <svg id="graph" class="graph" role="img" aria-label="AD, SRAS and LRAS graph"></svg>
+        <p class="legend">
+          <span class="k-ad">AD</span><span class="k-sras">SRAS</span><span class="k-lras">LRAS</span><span class="k-old">where you started</span>
+        </p>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="slider-row ad">
+            <label for="s-ad">Aggregate demand (AD) <output id="o-ad"></output></label>
+            <input id="s-ad" type="range" min="-20" max="20" step="1" value="0">
+          </div>
+          <div class="slider-row sras">
+            <label for="s-sras">Short-run aggregate supply (SRAS) <output id="o-sras"></output></label>
+            <input id="s-sras" type="range" min="-50" max="50" step="1" value="0">
+          </div>
+          <div class="slider-row lras">
+            <label for="s-lras">Long-run aggregate supply (LRAS) <output id="o-lras"></output></label>
+            <input id="s-lras" type="range" min="-15" max="15" step="1" value="0">
+          </div>
+          <div class="btn-row">
+            <button id="longrun" class="primary">Let the long run happen</button>
+            <button id="reset">Reset</button>
+          </div>
+
+          <ul class="readout" aria-live="polite">
+            <li><b>Price level</b> <span id="r-p"></span></li>
+            <li><b>Real GDP</b> <span id="r-y"></span></li>
+            <li><b>Output gap</b> <span id="r-gap"></span></li>
+            <li><b>Unemployment</b> <span id="r-u"></span></li>
+          </ul>
+          <div class="explain" id="explain" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+
+    <h2>Try these</h2>
+    <p>Do each one on the graph first, say your answer out loud, then open it to check.</p>
+
+    <details>
+      <summary>1. Consumers get scared and spend less. Shift AD left by 10. What kind of gap is it?</summary>
+      <p>A <strong>recessionary gap</strong>. Real GDP falls below potential (left of LRAS), the price level falls, and unemployment rises above the natural rate.</p>
+    </details>
+    <details>
+      <summary>2. Keep that gap and press "Let the long run happen." Which curve moves, and why?</summary>
+      <p><strong>SRAS shifts right.</strong> With high unemployment, nominal wages and other input prices fall over time. That makes production cheaper, so SRAS shifts right until the economy is back on LRAS. Real GDP returns to potential, and the price level ends up <em>even lower</em>.</p>
+    </details>
+    <details>
+      <summary>3. Reset. Oil prices spike, so shift SRAS left by 10. What happens to P and Y?</summary>
+      <p><strong>P rises and Y falls.</strong> This is stagflation: inflation and a recession at the same time. Only a supply shock can push prices up while output falls.</p>
+    </details>
+    <details>
+      <summary>4. Reset. The government spends more, so shift AD right by 10. What happens in the short run and in the long run?</summary>
+      <p><strong>Short run:</strong> P rises and Y rises above potential, so you have an inflationary gap. <strong>Long run:</strong> wages rise, SRAS shifts left, and Y goes back to potential. The only lasting effect of the AD shift is a <em>higher price level</em>.</p>
+    </details>
+    <details>
+      <summary>5. Reset. New technology raises productivity. Shift LRAS right by 8 and SRAS right by 16. Where does the economy end up?</summary>
+      <p>Potential output grows, so <strong>Y rises and P falls</strong>, and the new equilibrium sits on the new LRAS. When the economy's ability to produce grows, LRAS and SRAS shift right together.</p>
+    </details>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">Curve Coach · The numbers are index values to show direction, not real data. Check every answer against your class notes.</div>
+  </footer>
+
+  <script src="graph.js"></script>
+  <script>
+    const svg = document.getElementById("graph");
+    const sliders = { ad: document.getElementById("s-ad"), sras: document.getElementById("s-sras"), lras: document.getElementById("s-lras") };
+    const outs = { ad: document.getElementById("o-ad"), sras: document.getElementById("o-sras"), lras: document.getElementById("o-lras") };
+    const START = ADAS.NEUTRAL;
+    let busy = false;
+
+    const state = () => ({ ad: +sliders.ad.value, sras: +sliders.sras.value, lras: +sliders.lras.value });
+    const word = (v) => (v > 0 ? `right ${v}` : v < 0 ? `left ${-v}` : "no shift");
+    const round = (n) => Math.round(n);
+
+    function gapOf(s) {
+      const diff = ADAS.eq(s).Y - ADAS.potential(s);
+      return Math.abs(diff) < 0.6 ? 0 : Math.sign(diff);
+    }
+
+    function update(s = state()) {
+      for (const k in outs) outs[k].textContent = word(round(s[k]));
+      ADAS.draw(svg, s, { before: START });
+
+      const e0 = ADAS.eq(START), e = ADAS.eq(s), yp = ADAS.potential(s), gap = gapOf(s);
+      const dP = round(e.P) - round(e0.P), dY = round(e.Y) - round(e0.Y);
+
+      document.getElementById("r-p").textContent =
+        `${dP > 0 ? "rose ▲" : dP < 0 ? "fell ▼" : "unchanged"} (${round(e0.P)} → ${round(e.P)})`;
+      document.getElementById("r-y").textContent =
+        `${dY > 0 ? "rose ▲" : dY < 0 ? "fell ▼" : "unchanged"} (${round(e0.Y)} → ${round(e.Y)}, potential is ${round(yp)})`;
+      document.getElementById("r-gap").textContent =
+        gap < 0 ? "Recessionary gap (Y is below potential)" : gap > 0 ? "Inflationary gap (Y is above potential)" : "None: long-run equilibrium";
+      document.getElementById("r-u").textContent =
+        gap < 0 ? "Above the natural rate" : gap > 0 ? "Below the natural rate" : "At the natural rate";
+
+      const parts = [];
+      if (s.ad > 0) parts.push("<p><strong>AD shifted right:</strong> at every price level, people want to buy more real output. Something raised C, I, G or NX, such as a tax cut, more government spending, lower interest rates from the Fed, or a weaker dollar.</p>");
+      if (s.ad < 0) parts.push("<p><strong>AD shifted left:</strong> at every price level, people want to buy less real output. Something lowered C, I, G or NX, such as falling confidence, higher interest rates from the Fed, a tax increase, or a stronger dollar.</p>");
+      if (s.sras > 0) parts.push("<p><strong>SRAS shifted right:</strong> producing got cheaper (lower wages or input prices, business subsidies, lower expected inflation), so firms supply more at every price level.</p>");
+      if (s.sras < 0) parts.push("<p><strong>SRAS shifted left:</strong> producing got more expensive (higher wages, oil or raw-material prices, new regulations, higher expected inflation), so firms supply less at every price level.</p>");
+      if (s.lras > 0) parts.push("<p><strong>LRAS shifted right:</strong> the economy can produce more at full employment because of more workers, more capital, better skills, better technology or more resources.</p>");
+      if (s.lras < 0) parts.push("<p><strong>LRAS shifted left:</strong> the economy's ability to produce shrank, for example because a disaster destroyed capital or the labor force got smaller.</p>");
+      if (gap < 0) parts.push("<p><strong>What happens next:</strong> unemployment is high, so over time nominal wages and input prices fall. SRAS shifts <em>right</em> until real GDP is back at potential. Press “Let the long run happen.”</p>");
+      if (gap > 0) parts.push("<p><strong>What happens next:</strong> unemployment is low, so over time workers push wages up. SRAS shifts <em>left</em> until real GDP is back at potential. Press “Let the long run happen.”</p>");
+      if (!parts.length) parts.push("<p>All three curves meet at one point, so the economy is in <strong>long-run equilibrium</strong>. Move a slider to start.</p>");
+      else if (gap === 0) parts.push("<p>AD and SRAS cross on LRAS, so the economy is in <strong>long-run equilibrium</strong> again.</p>");
+      document.getElementById("explain").innerHTML = parts.join("");
+
+      document.getElementById("longrun").disabled = busy || gap === 0;
+    }
+
+    function longRun() {
+      const s = state();
+      if (gapOf(s) === 0) return;
+      // SRAS moves until AD and SRAS cross on LRAS: (100 + ad + sras)/2 = potential
+      let target = 2 * ADAS.potential(s) - 100 - s.ad;
+      target = Math.max(+sliders.sras.min, Math.min(+sliders.sras.max, target));
+      busy = true;
+      ADAS.animate(s, { ...s, sras: target }, 1200, (f) => update(f), () => {
+        sliders.sras.value = target;
+        busy = false;
+        update();
+      });
+    }
+
+    Object.values(sliders).forEach((el) => el.addEventListener("input", () => { if (!busy) update(); }));
+    document.getElementById("longrun").addEventListener("click", longRun);
+    document.getElementById("reset").addEventListener("click", () => {
+      Object.values(sliders).forEach((el) => (el.value = 0));
+      update();
+    });
+    update();
+  </script>
+</body>
+</html>

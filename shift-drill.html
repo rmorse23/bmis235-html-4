@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shift Drill | Curve Coach</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">Curve Coach</a>
+      <nav class="menu" aria-label="Main menu">
+        <a href="index.html">Home</a>
+        <a href="curve-lab.html">Curve Lab</a>
+        <a href="shift-drill.html" aria-current="page">Shift Drill</a>
+        <a href="shifters-sheet.html">Shifters Sheet</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Shift Drill</h1>
+    <p class="lead">Each event is something that could happen in the economy. Work it out the way you would on a test: <strong>which curve</strong>, <strong>which direction</strong>, <strong>why</strong>, and then <strong>what happens to P and Y</strong>. Each round has 10 events. Any you miss come back at the end of the round.</p>
+
+    <div class="card" id="drill">
+      <div class="drill-top">
+        <span class="progress" id="progress"></span>
+        <span id="score" class="badge ok"></span>
+      </div>
+      <p class="event" id="event"></p>
+      <div id="steps"></div>
+      <div id="result" class="result" hidden>
+        <div>
+          <svg id="graph" class="graph" role="img" aria-label="Graph of this event"></svg>
+        </div>
+        <div>
+          <h3 id="verdict"></h3>
+          <div class="explain" id="why"></div>
+          <div class="btn-row"><button class="primary" id="next">Next event →</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="summary" hidden>
+      <h2 style="margin-top:0">Round done</h2>
+      <p id="summary-text"></p>
+      <div class="btn-row"><button class="primary" id="again">Start a new round</button></div>
+    </div>
+
+    <h2>My progress</h2>
+    <p>Scores are saved in this browser only. Use them as evidence in the "Did it work?" section on the home page.</p>
+    <h3>Accuracy by curve (all rounds)</h3>
+    <table>
+      <thead><tr><th>Type of event</th><th>Right on the first try</th><th>Accuracy</th></tr></thead>
+      <tbody id="by-curve"></tbody>
+    </table>
+    <h3>Round history</h3>
+    <table>
+      <thead><tr><th>Date</th><th>Score</th></tr></thead>
+      <tbody id="history"></tbody>
+    </table>
+    <button id="clear">Clear my saved scores</button>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">Curve Coach · If an answer here doesn't match your class notes, go with your notes and fix the drill.</div>
+  </footer>
+
+  <script src="graph.js"></script>
+  <script>
+    /* ---------- Reasons each curve can shift ---------- */
+    const REASONS = {
+      AD: [
+        "Consumption (C): household spending",
+        "Investment (I): business spending on capital",
+        "Government spending (G)",
+        "Net exports (NX): exports minus imports",
+      ],
+      SRAS: [
+        "Input prices: wages, energy, raw materials",
+        "Business taxes, subsidies or regulation",
+        "Expected inflation",
+        "Temporary supply shock to this year's output",
+      ],
+      BOTH: [
+        "Size of the labor force",
+        "Physical capital: factories, machines, roads",
+        "Human capital: education and skills",
+        "Technology",
+        "Natural resources",
+      ],
+    };
+
+    const CURVES = [
+      { key: "AD", text: "AD" },
+      { key: "SRAS", text: "SRAS only" },
+      { key: "BOTH", text: "LRAS: potential output changes (SRAS moves with it)" },
+      { key: "NONE", text: "No curve shifts. It's a movement along a curve." },
+    ];
+    const CURVE_NAME = { AD: "AD", SRAS: "SRAS", BOTH: "LRAS (and SRAS)", NONE: "No shift (movement along)" };
+
+    const OUTCOMES = [
+      { key: "++", text: "P rises, Y rises" },
+      { key: "+-", text: "P rises, Y falls" },
+      { key: "-+", text: "P falls, Y rises" },
+      { key: "--", text: "P falls, Y falls" },
+    ];
+
+    /* ---------- Events ----------
+       c: AD | SRAS | BOTH | NONE   d: 1 right, -1 left   r: the reason   o: short-run P and Y
+       along / pd: for NONE, which curve you move along and which way the price level went */
+    const BANK = [
+      { t: "Consumer confidence drops sharply as people worry about layoffs.", c: "AD", d: -1, r: 0, o: "--",
+        why: "Worried households save more and spend less, so <strong>consumption (C) falls</strong> and AD shifts left. Both the price level and real GDP fall, which opens a recessionary gap." },
+      { t: "The stock market booms and household wealth rises.", c: "AD", d: 1, r: 0, o: "++",
+        why: "Households feel richer, so they spend more and <strong>C rises</strong>. AD shifts right, and P and Y both rise. (This is <em>not</em> the wealth effect from a price-level change; the cause is the stock market, so the curve shifts.)" },
+      { t: "Congress cuts personal income taxes.", c: "AD", d: 1, r: 0, o: "++",
+        why: "Lower income taxes leave households with more disposable income, so <strong>C rises</strong> and AD shifts right. Income taxes on households are a demand-side change, not a supply-side one." },
+      { t: "Congress raises personal income taxes.", c: "AD", d: -1, r: 0, o: "--",
+        why: "Higher taxes leave households with less disposable income, so <strong>C falls</strong> and AD shifts left. P and Y fall." },
+      { t: "The government spends billions more on highways and bridges.", c: "AD", d: 1, r: 2, o: "++",
+        why: "<strong>G is part of AD</strong> (AD = C + I + G + NX), so more government spending shifts AD right. P and Y rise." },
+      { t: "The government makes large cuts to military spending.", c: "AD", d: -1, r: 2, o: "--",
+        why: "Less <strong>government spending (G)</strong> shifts AD left. P and Y fall." },
+      { t: "The Fed buys government bonds, which increases the money supply and lowers interest rates.", c: "AD", d: 1, r: 1, o: "++",
+        why: "Lower interest rates make borrowing cheaper, so businesses <strong>invest (I) more</strong> (and households borrow for big purchases). AD shifts right. When the <em>Fed</em> changes interest rates, the curve shifts." },
+      { t: "The Fed raises interest rates to fight inflation.", c: "AD", d: -1, r: 1, o: "--",
+        why: "Higher interest rates make borrowing more expensive, so <strong>investment (I) falls</strong>. AD shifts left, and P and Y fall. This is how the Fed cools down an inflationary gap." },
+      { t: "Businesses expect weak sales next year, so they cancel plans to build new factories.", c: "AD", d: -1, r: 1, o: "--",
+        why: "New factories count as <strong>investment (I)</strong>, so pessimistic business expectations shift AD left. (They don't shift LRAS, because no existing capital was destroyed.)" },
+      { t: "Incomes rise in the countries that buy our exports.", c: "AD", d: 1, r: 3, o: "++",
+        why: "Richer foreign buyers purchase more of our goods, so <strong>exports rise</strong> and NX rises. AD shifts right." },
+      { t: "The U.S. dollar appreciates (gets stronger) against other currencies.", c: "AD", d: -1, r: 3, o: "--",
+        why: "A stronger dollar makes our goods more expensive for foreigners and imports cheaper for us. Exports fall and imports rise, so <strong>NX falls</strong> and AD shifts left." },
+      { t: "The U.S. dollar depreciates (gets weaker) against other currencies.", c: "AD", d: 1, r: 3, o: "++",
+        why: "A weaker dollar makes our exports cheaper abroad and imports more expensive here, so <strong>NX rises</strong> and AD shifts right." },
+
+      { t: "A war in an oil-producing region sends oil prices way up.", c: "SRAS", d: -1, r: 0, o: "+-",
+        why: "Oil is an <strong>input</strong> for almost every business. Higher input costs shift SRAS left, so P rises while Y falls. That's <strong>stagflation</strong>." },
+      { t: "New union contracts raise nominal wages across the economy.", c: "SRAS", d: -1, r: 0, o: "+-",
+        why: "Wages are the biggest <strong>input cost</strong>. When nominal wages rise, firms supply less at every price level, so SRAS shifts left. P rises and Y falls. (Higher wages shift supply here, not demand.)" },
+      { t: "Prices of steel, lumber and other raw materials fall.", c: "SRAS", d: 1, r: 0, o: "-+",
+        why: "Cheaper <strong>inputs</strong> mean lower production costs, so SRAS shifts right. P falls and Y rises, the good kind of supply shift." },
+      { t: "The government gives businesses a subsidy for every unit they produce.", c: "SRAS", d: 1, r: 1, o: "-+",
+        why: "A <strong>subsidy</strong> lowers firms' costs, so they supply more at every price level. SRAS shifts right, P falls and Y rises." },
+      { t: "New regulations make it more costly for firms to produce.", c: "SRAS", d: -1, r: 1, o: "+-",
+        why: "Costly <strong>regulation</strong> raises production costs, so SRAS shifts left. P rises and Y falls." },
+      { t: "Workers and firms expect high inflation next year and write it into wage contracts.", c: "SRAS", d: -1, r: 2, o: "+-",
+        why: "<strong>Higher expected inflation</strong> pushes up wages and other prices in contracts, raising costs. SRAS shifts left." },
+      { t: "A severe drought ruins this year's harvest.", c: "SRAS", d: -1, r: 3, o: "+-",
+        why: "This is a <strong>temporary supply shock</strong>: less can be produced this year, but the economy's long-run capacity is unchanged. SRAS shifts left, P rises and Y falls." },
+
+      { t: "A new technology lets factories produce more with the same workers and machines.", c: "BOTH", d: 1, r: 3, o: "-+",
+        why: "Better <strong>technology</strong> raises what the economy can produce at full employment, so LRAS shifts right and SRAS shifts right with it. Y rises and P falls." },
+      { t: "A wave of immigration increases the size of the labor force.", c: "BOTH", d: 1, r: 0, o: "-+",
+        why: "More workers means more potential output, so the <strong>labor force</strong> change shifts LRAS (and SRAS) right." },
+      { t: "A hurricane destroys factories, roads and ports along the coast.", c: "BOTH", d: -1, r: 1, o: "+-",
+        why: "Destroying <strong>physical capital</strong> lowers the economy's ability to produce even at full employment, so LRAS shifts left and SRAS shifts with it. P rises and Y falls." },
+      { t: "Over ten years, many more workers finish college and job-training programs.", c: "BOTH", d: 1, r: 2, o: "-+",
+        why: "A more skilled workforce means more <strong>human capital</strong>, so potential output rises and LRAS (and SRAS) shift right." },
+      { t: "A huge new natural gas field is discovered and developed.", c: "BOTH", d: 1, r: 4, o: "-+",
+        why: "More <strong>natural resources</strong> raise potential output, so LRAS (and SRAS) shift right." },
+
+      { t: "The price level rises, so the money people hold buys less and they buy less real output.", c: "NONE", along: "AD", pd: 1,
+        why: "The cause is a <strong>change in the price level itself</strong>, so you move <strong>along</strong> AD (up and to the left). This is the <em>wealth (real-balances) effect</em>, one of the reasons AD slopes down." },
+      { t: "A higher price level pushes interest rates up, so firms invest less.", c: "NONE", along: "AD", pd: 1,
+        why: "It looks like an interest-rate story, but the <strong>price level</strong> started it. That's the <em>interest-rate effect</em>, a movement <strong>along</strong> AD. AD only shifts when something <em>other</em> than the price level changes rates, like the Fed." },
+      { t: "The price level falls, so U.S. goods get cheaper compared to foreign goods and foreigners buy more of them.", c: "NONE", along: "AD", pd: -1,
+        why: "The price level caused it, so it's the <em>exchange-rate (foreign purchases) effect</em>, a movement <strong>along</strong> AD (down and to the right), not a shift." },
+      { t: "The price level rises while wages are stuck in contracts, so firms find it profitable to produce more.", c: "NONE", along: "SRAS", pd: 1,
+        why: "Higher output prices with sticky wages is <em>why SRAS slopes up</em>. A change in the price level moves you <strong>along</strong> SRAS; it doesn't shift it." },
+    ];
+
+    /* ---------- Saved progress ---------- */
+    const KEY = "curveCoach.drill.v1";
+    const blank = () => ({ history: [], byCurve: { AD: [0, 0], SRAS: [0, 0], BOTH: [0, 0], NONE: [0, 0] } });
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem(KEY)) || blank(); } catch { saved = blank(); }
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
+
+    /* ---------- Round state ---------- */
+    const ROUND = 10;
+    let queue, pos, score, firstPass, missed, current, allRight;
+
+    const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const $ = (id) => document.getElementById(id);
+
+    function startRound() {
+      // Make sure every round mixes AD, SRAS, LRAS and movement-along events
+      const pick = (c, n) => shuffle(BANK.filter((q) => q.c === c)).slice(0, n);
+      queue = shuffle([...pick("AD", 4), ...pick("SRAS", 3), ...pick("BOTH", 2), ...pick("NONE", 1)]);
+      pos = 0; score = 0; firstPass = true; missed = [];
+      $("summary").hidden = true; $("drill").hidden = false;
+      showEvent();
+    }
+
+    function showEvent() {
+      current = queue[pos];
+      allRight = true;
+      $("progress").textContent = firstPass ? `Event ${pos + 1} of ${queue.length}` : `Review: ${pos + 1} of ${queue.length} (events you missed)`;
+      $("score").textContent = `Score ${score}/${ROUND}`;
+      $("event").textContent = current.t;
+      $("steps").innerHTML = "";
+      $("result").hidden = true;
+      askCurve();
+    }
+
+    // One multiple-choice step. onDone(isRight) runs after the student picks.
+    function step(title, options, rightKey, explainWrong, onDone) {
+      const box = document.createElement("div");
+      box.className = "step";
+      box.innerHTML = `<h3>${title}</h3><div class="choices"></div><div class="feedback"></div>`;
+      const wrap = box.querySelector(".choices");
+      options.forEach((o) => {
+        const b = document.createElement("button");
+        b.textContent = o.text;
+        b.dataset.key = o.key;
+        b.addEventListener("click", () => {
+          wrap.querySelectorAll("button").forEach((x) => {
+            x.disabled = true;
+            if (x.dataset.key === rightKey) x.classList.add("right");
+          });
+          const ok = o.key === rightKey;
+          const fb = box.querySelector(".feedback");
+          if (!ok) { b.classList.add("wrong"); allRight = false; fb.className = "feedback no"; fb.innerHTML = explainWrong; }
+          else { fb.className = "feedback ok"; fb.textContent = "Right."; }
+          onDone(ok);
+        });
+        wrap.appendChild(b);
+      });
+      $("steps").appendChild(box);
+      box.querySelector("button").focus({ preventScroll: true });
+    }
+
+    function askCurve() {
+      const q = current;
+      const hint = q.c === "NONE"
+        ? "The price level is what changed, and a change in the price level moves you <em>along</em> a curve."
+        : `The curve that shifts is <strong>${CURVE_NAME[q.c]}</strong>. Keep going with that curve.`;
+      step("1. Which curve shifts?", CURVES, q.c, hint, () => {
+        if (q.c === "NONE") finish(); else askDirection();
+      });
+    }
+
+    function askDirection() {
+      const q = current;
+      const dirs = [{ key: "-1", text: "← Left (decrease)" }, { key: "1", text: "Right (increase) →" }];
+      step("2. Which direction?", dirs, String(q.d), `It shifts <strong>${q.d > 0 ? "right" : "left"}</strong>.`, askReason);
+    }
+
+    function askReason() {
+      const q = current, list = REASONS[q.c], right = list[q.r];
+      const others = shuffle(list.filter((_, i) => i !== q.r)).slice(0, 3);
+      const opts = shuffle([right, ...others]).map((t) => ({ key: t, text: t }));
+      step("3. Why? Which determinant changed?", opts, right, `The determinant is <strong>${right}</strong>.`, askOutcome);
+    }
+
+    function askOutcome() {
+      const q = current, right = OUTCOMES.find((o) => o.key === q.o);
+      step("4. In the short run, what happens to the price level (P) and real GDP (Y)?", OUTCOMES, q.o,
+        `It's <strong>${right.text}</strong>. Look at where the new curve crosses the other one.`, finish);
+    }
+
+    function finish() {
+      const q = current;
+      if (firstPass) {
+        saved.byCurve[q.c][1]++;
+        if (allRight) { saved.byCurve[q.c][0]++; score++; } else missed.push(q);
+        save(); renderProgress();
+      }
+      $("score").textContent = `Score ${score}/${ROUND}`;
+      $("verdict").innerHTML = allRight
+        ? '<span class="badge ok">All steps right</span>'
+        : '<span class="badge no">Missed a step</span>' + (firstPass ? " This one comes back at the end of the round." : "");
+      $("why").innerHTML = `<p>${q.why}</p>`;
+      $("result").hidden = false;
+
+      // Graph: animate the shift from the starting point
+      const svg = $("graph"), start = ADAS.NEUTRAL;
+      if (q.c === "NONE") {
+        ADAS.draw(svg, start, { along: { curve: q.along, pd: q.pd } });
+      } else {
+        const end = { ...start };
+        if (q.c === "AD") end.ad = 12 * q.d;
+        if (q.c === "SRAS") end.sras = 12 * q.d;
+        if (q.c === "BOTH") { end.lras = 12 * q.d; end.sras = 24 * q.d; } // new equilibrium sits on the new LRAS
+        ADAS.draw(svg, start, { before: start });
+        ADAS.animate(start, end, 900, (f) => ADAS.draw(svg, f, { before: start }));
+      }
+      $("next").focus({ preventScroll: true });
+      $("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function next() {
+      pos++;
+      if (pos < queue.length) return showEvent();
+      if (firstPass) {
+        saved.history.push({ date: new Date().toISOString(), score, total: ROUND });
+        save(); renderProgress();
+        if (missed.length) { firstPass = false; queue = shuffle(missed); pos = 0; return showEvent(); }
+      }
+      endRound();
+    }
+
+    function endRound() {
+      $("drill").hidden = true;
+      $("summary").hidden = false;
+      const pct = Math.round((score / ROUND) * 100);
+      $("summary-text").innerHTML = `You got <strong>${score} of ${ROUND}</strong> (${pct}%) right on the first try. ` +
+        (pct >= 80 ? "That's at your 80% goal." : "Your goal is 80%. Check the accuracy table below to see which kind of event to work on, then read that part of the Shifters Sheet.");
+    }
+
+    function renderProgress() {
+      $("by-curve").innerHTML = Object.entries(saved.byCurve).map(([k, [r, t]]) =>
+        `<tr><td>${CURVE_NAME[k]}</td><td>${r} of ${t}</td><td>${t ? Math.round((r / t) * 100) + "%" : "–"}</td></tr>`).join("");
+      $("history").innerHTML = saved.history.length
+        ? saved.history.slice().reverse().map((h) =>
+            `<tr><td>${new Date(h.date).toLocaleString()}</td><td>${h.score}/${h.total} (${Math.round((h.score / h.total) * 100)}%)</td></tr>`).join("")
+        : '<tr><td colspan="2">No finished rounds yet.</td></tr>';
+    }
+
+    $("next").addEventListener("click", next);
+    $("again").addEventListener("click", startRound);
+    $("clear").addEventListener("click", () => {
+      if (confirm("Clear all saved Shift Drill scores in this browser?")) { saved = blank(); save(); renderProgress(); }
+    });
+
+    renderProgress();
+    startRound();
+  </script>
+</body>
+</html>
